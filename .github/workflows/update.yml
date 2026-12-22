@@ -27,7 +27,7 @@ jobs:
           python-version: "3.12"
 
       - name: Run Shadow updater
-        run: python shadow_fetch.py
+        run: python fetch_sources.py
 
       - name: Commit subscription
         run: |
