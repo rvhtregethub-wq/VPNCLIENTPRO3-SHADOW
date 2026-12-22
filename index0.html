@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShadowShare Web | @vpnclientpro3</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Vazirmatn Persian Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <!-- QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Fast, lightweight dark theme without heavy backdrop-filter blur on cards */
+        body {
+            background-color: #070b14;
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(16, 185, 129, 0.14), transparent),
+                radial-gradient(ellipse 60% 40% at 90% 10%, rgba(99, 102, 241, 0.08), transparent);
+            color: #e2e8f0;
+            font-family: 'Vazirmatn', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .panel-surface {
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+        }
+
+        .server-card {
+            background: #0f172a;
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            transition: border-color 0.15s ease, transform 0.15s ease;
+            contain: content;
+        }
+
+        .server-card:hover {
+            border-color: rgba(16, 185, 129, 0.45);
+        }
+
+        /* Custom slim scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070b14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+        }
+        .badge-pulse {
+            animation: pulseGlow 2.4s infinite;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- هدر اصلی -->
+    <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#070b14]/95">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <!-- برند -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+                    <i data-lucide="shield-check" class="w-5 h-5 text-slate-950"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-extrabold text-white tracking-tight truncate">
+                        ShadowShare <span class="text-emerald-400">Web</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-400 truncate">استخراج‌گر هوشمند و تست پینگ سرورها</p>
+                </div>
+            </div>
+
+            <!-- آیدی کانال تلگرام -->
+            <a href="https://t.me/vpnclientpro3" target="_blank" rel="noopener noreferrer"
+                class="badge-pulse inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-bold transition-colors shrink-0"
+                dir="ltr">
+                <i data-lucide="send" class="w-4 h-4 text-emerald-400"></i>
+                <span>@vpnclientpro3</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- محتوای اصلی -->
+    <main class="max-w-6xl mx-auto px-4 py-6 space-y-5 pb-16">
+
+        <!-- پنل کنترل اصلی -->
+        <section class="panel-surface rounded-2xl p-5 sm:p-6 text-center space-y-4">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-slate-800/90 border border-emerald-500/30 mx-auto">
+                <i id="heroIcon" data-lucide="refresh-cw" class="w-7 h-7 text-emerald-400"></i>
+            </div>
+
+            <div class="space-y-1">
+                <h2 class="text-lg sm:text-xl font-extrabold text-white">دریافت و بروزرسانی اشتراک</h2>
+                <p class="text-xs sm:text-sm text-slate-400 max-w-lg mx-auto">
+                    با یک کلیک جدیدترین کانفیگ‌های سالم را دریافت، رمزگشایی و تست پینگ کنید.
+                </p>
+            </div>
+
+            <!-- دکمه اصلی دریافت و بروزرسانی -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+                <button id="btnFetchUpdate" type="button"
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-500/20 transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed">
+                    <i data-lucide="download-cloud" class="w-5 h-5"></i>
+                    <span id="btnFetchText">دریافت و بروزرسانی سرورها</span>
+                </button>
+            </div>
+
+            <!-- انتخاب تعداد نمایش/استخراج کانفیگ -->
+            <div class="pt-1 flex flex-col items-center gap-2">
+                <span class="text-[11px] font-medium text-slate-400">تعداد کانفیگ برای نمایش و عملیات دسته‌جمعی:</span>
+                <div id="limitSelector" class="inline-flex flex-wrap items-center justify-center gap-1.5 p-1 rounded-xl bg-slate-950/80 border border-slate-800">
+                    <button type="button" data-limit="50" class="limit-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors bg-emerald-500 text-slate-950">۵۰ کانفیگ</button>
+                    <button type="button" data-limit="100" class="limit-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors text-slate-300 hover:bg-slate-800">۱۰۰ کانفیگ</button>
+                    <button type="button" data-limit="200" class="limit-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors text-slate-300 hover:bg-slate-800">۲۰۰ کانفیگ</button>
+                    <button type="button" data-limit="0" class="limit-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors text-slate-300 hover:bg-slate-800">همه</button>
+                </div>
+            </div>
+
+            <!-- نوار بروزرسانی خودکار ۳۰ دقیقه‌ای (مشابه v2rayNG) -->
+            <div class="inline-flex flex-wrap items-center justify-center gap-3 px-4 py-2 rounded-xl bg-slate-950/70 border border-slate-800 text-xs">
+                <label class="flex items-center gap-2 cursor-pointer select-none">
+                    <input id="autoUpdateToggle" type="checkbox" checked class="w-4 h-4 accent-emerald-500 rounded cursor-pointer">
+                    <span class="text-slate-200 font-medium">بروزرسانی خودکار (هر ۳۰ دقیقه)</span>
+                </label>
+                <span class="hidden sm:inline-block w-px h-4 bg-slate-800"></span>
+                <span id="autoUpdateTimerBadge" class="inline-flex items-center gap-1.5 font-mono text-emerald-400 font-semibold" dir="ltr">
+                    <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+                    <span id="autoUpdateCountdown">30:00</span>
+                </span>
+            </div>
+
+            <!-- وضعیت آخرین بروزرسانی -->
+            <div class="flex flex-wrap items-center justify-center gap-3 text-[11px] text-slate-400 pt-1">
+                <span id="lastUpdatedBadge" class="inline-flex items-center gap-1.5">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-500"></i>
+                    <span>آماده دریافت</span>
+                </span>
+                <span id="diagBadge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slate-800/80 text-cyan-300 border border-slate-700 font-mono" dir="ltr"></span>
+            </div>
+
+            <!-- پیام خطا در صورت بروز مشکل -->
+            <div id="fetchErrorBox" class="hidden max-w-xl mx-auto p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex flex-col sm:flex-row items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-right">
+                    <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 text-rose-400"></i>
+                    <span id="fetchErrorMsg">خطا در دریافت لیست سرورها.</span>
+                </div>
+                <button id="btnRetryFetch" type="button" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 font-bold shrink-0">
+                    تلاش مجدد
+                </button>
+            </div>
+        </section>
+
+        <!-- کارت‌های آمار -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="panel-surface rounded-xl p-3.5 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="server" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <div class="text-[11px] text-slate-400">کل سرورهای دریافتی</div>
+                    <div id="statTotal" class="text-base font-extrabold text-white font-mono">0</div>
+                </div>
+            </div>
+            <div class="panel-surface rounded-xl p-3.5 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="layers" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <div class="text-[11px] text-slate-400">نمایش فعال</div>
+                    <div id="statVisible" class="text-base font-extrabold text-cyan-300 font-mono">0</div>
+                </div>
+            </div>
+            <div class="panel-surface rounded-xl p-3.5 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="activity" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <div class="text-[11px] text-slate-400">آنلاین (پینگ موفق)</div>
+                    <div id="statOnline" class="text-base font-extrabold text-emerald-400 font-mono">0</div>
+                </div>
+            </div>
+            <div class="panel-surface rounded-xl p-3.5 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="copy-minus" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <div class="text-[11px] text-slate-400">تکراری حذف‌شده</div>
+                    <div id="statDupes" class="text-base font-extrabold text-slate-200 font-mono">0</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- نوار ابزار عملیات دسته‌جمعی، جستجو و فیلتر -->
+        <section class="panel-surface rounded-2xl p-4 space-y-4">
+            <!-- دکمه‌های دسته‌جمعی و تست پینگ -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btnPingAll" type="button"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold transition-colors">
+                    <i data-lucide="zap" class="w-4 h-4"></i>
+                    <span>تست پینگ همه</span>
+                </button>
+                <button id="btnStopPing" type="button"
+                    class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold transition-colors">
+                    <i data-lucide="square" class="w-3.5 h-3.5"></i>
+                    <span>توقف تست</span>
+                </button>
+                <button id="btnCopyAll" type="button"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition-colors">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span>کپی دسته‌جمعی</span>
+                </button>
+                <button id="btnCopyBase64" type="button"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 text-xs font-bold transition-colors">
+                    <i data-lucide="file-code-2" class="w-4 h-4"></i>
+                    <span>کپی Base64</span>
+                </button>
+                <button id="btnDownloadTxt" type="button"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-bold transition-colors">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>دانلود TXT</span>
+                </button>
+            </div>
+
+            <!-- نوار پیشرفت تست پینگ -->
+            <div id="pingProgressWrap" class="hidden space-y-1.5">
+                <div class="flex items-center justify-between text-[11px]">
+                    <span id="pingProgressText" class="text-amber-300 font-medium">در حال تست پینگ سرورها...</span>
+                    <span id="pingProgressPct" class="font-mono text-slate-300">0%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                    <div id="pingProgressBar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-500 transition-all duration-200" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- جستجو + فیلترهای هوشمند -->
+            <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center">
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input id="searchInput" type="text" placeholder="جستجو در نام، کشور، پروتکل یا آدرس سرور..."
+                        class="w-full pr-10 pl-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-emerald-500/60 focus:outline-none text-xs sm:text-sm text-white placeholder:text-slate-500">
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button id="btnToggleOnlineOnly" type="button"
+                        class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 text-slate-300 text-xs font-medium transition-colors">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span>فقط آنلاین‌ها</span>
+                    </button>
+                    <button id="btnToggleSortPing" type="button"
+                        class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-amber-500/40 text-slate-300 text-xs font-medium transition-colors">
+                        <i data-lucide="arrow-up-narrow-wide" class="w-3.5 h-3.5"></i>
+                        <span>مرتب‌سازی پینگ</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- چیپ‌های فیلتر پروتکل -->
+            <div id="protocolFilters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                <button type="button" data-proto="ALL" class="proto-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950">همه</button>
+                <button type="button" data-proto="vless" class="proto-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">VLESS</button>
+                <button type="button" data-proto="vmess" class="proto-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">VMess</button>
+                <button type="button" data-proto="trojan" class="proto-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">Trojan</button>
+                <button type="button" data-proto="ss" class="proto-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">SS</button>
+                <button type="button" data-proto="hy2" class="proto-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">HY2</button>
+                <button type="button" data-proto="tuic" class="proto-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">TUIC</button>
+                <button type="button" data-proto="ssr" class="proto-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">SSR</button>
+                <button type="button" data-proto="wireguard" class="proto-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">WG</button>
+            </div>
+        </section>
+
+        <!-- کشوی ورودی دستی (اختیاری) -->
+        <section class="panel-surface rounded-2xl overflow-hidden">
+            <button id="btnToggleManual" type="button"
+                class="w-full px-4 py-3 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition-colors">
+                <span class="flex items-center gap-2">
+                    <i data-lucide="file-plus-2" class="w-4 h-4 text-indigo-400"></i>
+                    ورودی دستی (اختیاری — متن خام یا Base64)
+                </span>
+                <i id="manualChevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform"></i>
+            </button>
+            <div id="manualDrawer" class="hidden px-4 pb-4 space-y-3 border-t border-slate-800/80 pt-3">
+                <textarea id="manualInput" rows="4" dir="ltr"
+                    placeholder="vless://...&#10;vmess://...&#10;یا کد Base64 را اینجا وارد کنید..."
+                    class="w-full p-3 rounded-xl bg-slate-950 border border-slate-800 focus:border-indigo-500/60 focus:outline-none text-xs font-mono text-slate-200 placeholder:text-slate-600"></textarea>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btnExtractManual" type="button"
+                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold transition-colors">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        استخراج از متن
+                    </button>
+                    <button id="btnClearManual" type="button"
+                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition-colors">
+                        پاک کردن
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- لیست کارت‌های سرور -->
+        <section id="serversContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div class="col-span-full panel-surface rounded-2xl p-10 text-center flex flex-col items-center justify-center">
+                <div class="w-14 h-14 rounded-2xl bg-slate-800/80 flex items-center justify-center mb-3 border border-slate-700">
+                    <i data-lucide="loader-2" class="w-7 h-7 text-emerald-400 animate-spin"></i>
+                </div>
+                <h3 class="text-sm sm:text-base font-bold text-slate-200 mb-1">در حال آماده‌سازی لیست سرورها...</h3>
+                <p class="text-xs text-slate-400">لطفاً چند لحظه صبر کنید یا روی «دریافت و بروزرسانی سرورها» بزنید.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- فوتر -->
+    <footer class="border-t border-slate-800/70 py-5 text-center text-xs text-slate-500">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <span>طراحی‌شده برای کانال تلگرام <a href="https://t.me/vpnclientpro3" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline font-bold" dir="ltr">@vpnclientpro3</a></span>
+            <span>ShadowShare Web Edition</span>
+        </div>
+    </footer>
+
+    <!-- مودال QR Code -->
+    <div id="qrModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+        <div class="panel-surface rounded-2xl max-w-sm w-full p-5 space-y-4 text-center">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-sm font-bold text-white truncate" id="qrModalTitle">QR Code سرور</h3>
+                <button type="button" onclick="closeModal('qrModal')" class="p-1 rounded-lg hover:bg-slate-800 text-slate-400">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="qrCodeBox" class="bg-white p-3 rounded-xl inline-flex items-center justify-center mx-auto min-h-[200px] min-w-[200px]"></div>
+            <p class="text-[11px] text-slate-400">این کد را با اپلیکیشن v2rayNG، Nekobox یا Shadowrocket اسکن کنید.</p>
+            <button id="qrCopyBtn" type="button"
+                class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-colors">
+                کپی لینک کانفیگ
+            </button>
+        </div>
+    </div>
+
+    <!-- مودال جزئیات سرور -->
+    <div id="detailsModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+        <div class="panel-surface rounded-2xl max-w-lg w-full p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                    <i data-lucide="info" class="w-4 h-4 text-cyan-400"></i>
+                    جزئیات فنی کانفیگ
+                </h3>
+                <button type="button" onclick="closeModal('detailsModal')" class="p-1 rounded-lg hover:bg-slate-800 text-slate-400">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="detailsContent" class="space-y-2.5 text-xs"></div>
+            <div class="pt-2">
+                <label class="block text-[11px] text-slate-400 mb-1">لینک کامل کانفیگ:</label>
+                <textarea id="detailsRawConfig" rows="4" readonly dir="ltr"
+                    class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-mono text-emerald-300 focus:outline-none"></textarea>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="detailsCopyBtn" type="button"
+                    class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-colors">
+                    کپی کانفیگ
+                </button>
+                <button type="button" onclick="closeModal('detailsModal')"
+                    class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-xs transition-colors">
+                    بستن
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نوتیفیکیشن Toast -->
+    <div id="toastContainer" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // =========================================================================
+            // تنظیمات و منبع مخفی (Base64 Obfuscated - در رابط کاربری نمایش داده نمی‌شود)
+            // =========================================================================
+            const _ENC_SRC = 'aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3J2aHRyZWdldGh1Yi13cS9TVUJfVEVfdnBuY2xpZW50cHJvMy9tYWluL3YycmF5bmcudHh0';
+            const AUTO_UPDATE_SEC = 30 * 60; // ۳۰ دقیقه
+            const PING_BATCH_SIZE = 5;
+            const PING_TIMEOUT_MS = 3500;
+
+            const STORAGE_SERVERS = 'vpncp3_ss_servers_v3';
+            const STORAGE_LAST_TS = 'vpncp3_ss_last_ts_v3';
+            const STORAGE_AUTO_EN = 'vpncp3_ss_auto_en_v3';
+            const STORAGE_LIMIT = 'vpncp3_ss_limit_v3';
+
+            // وضعیت برنامه
+            let allServers = [];
+            let duplicateCount = 0;
+            let activeProtocol = 'ALL';
+            let activeLimit = 50; // 50, 100, 200, or 0 (همه)
+            let onlineOnly = false;
+            let sortByPing = false;
+            let isPingingAll = false;
+            let cancelPingFlag = false;
+            let remainingSeconds = AUTO_UPDATE_SEC;
+            let countdownTimer = null;
+            let currentModalConfig = '';
+
+            // الگوی استخراج پروتکل‌ها
+            const SCHEME_REGEX = /(?:vless|vmess|trojan|ss|ssr|hy2|hysteria2|hysteria|tuic|wireguard|wg):\/\/[^\s<>"'`]+/gi;
+
+            // =========================================================================
+            // ابزارهای کمکی UI
+            // =========================================================================
+            function refreshIcons() {
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    window.lucide.createIcons();
+                }
+            }
+
+            function escapeHtml(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function showToast(msg, type = 'success') {
+                const container = document.getElementById('toastContainer');
+                if (!container) return;
+                const el = document.createElement('div');
+                const colors = type === 'error'
+                    ? 'bg-rose-950/95 border-rose-500/40 text-rose-200'
+                    : type === 'info'
+                        ? 'bg-slate-900/95 border-cyan-500/40 text-cyan-200'
+                        : 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200';
+                el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs font-bold shadow-xl transition-all duration-200 ${colors}`;
+                el.textContent = msg;
+                container.appendChild(el);
+                setTimeout(() => {
+                    el.style.opacity = '0';
+                    setTimeout(() => el.remove(), 220);
+                }, 2800);
+            }
+
+            function copyTextFallback(text) {
+                return new Promise((resolve) => {
+                    try {
+                        const ta = document.createElement('textarea');
+                        ta.value = text;
+                        ta.style.position = 'fixed';
+                        ta.style.left = '-9999px';
+                        ta.style.top = '0';
+                        document.body.appendChild(ta);
+                        ta.focus();
+                        ta.select();
+                        const ok = document.execCommand('copy');
+                        ta.remove();
+                        if (ok) return resolve(true);
+                    } catch (e) { /* fallback */ }
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).then(() => resolve(true)).catch(() => resolve(false));
+                    } else {
+                        resolve(false);
+                    }
+                });
+            }
+
+            // تشخیص ایموجی پرچم کشور از نام یا هاست
+            function detectFlag(text) {
+                const t = (text || '').toUpperCase();
+                const map = [
+                    [/\b(DE|GERMANY|FRANKFURT)\b|🇩🇪/, '🇩🇪'],
+                    [/\b(US|USA|UNITED STATES|NEW YORK|LOS ANGELES|MIAMI)\b|🇺🇸/, '🇺🇸'],
+                    [/\b(NL|NETHERLANDS|AMSTERDAM)\b|🇳🇱/, '🇳🇱'],
+                    [/\b(GB|UK|UNITED KINGDOM|LONDON)\b|🇬🇧/, '🇬🇧'],
+                    [/\b(FR|FRANCE|PARIS)\b|🇫🇷/, '🇫🇷'],
+                    [/\b(FI|FINLAND|HELSINKI)\b|🇫🇮/, '🇫🇮'],
+                    [/\b(TR|TURKEY|ISTANBUL)\b|🇹🇷/, '🇹🇷'],
+                    [/\b(CA|CANADA|TORONTO)\b|🇨🇦/, '🇨🇦'],
+                    [/\b(SG|SINGAPORE)\b|🇸🇬/, '🇸🇬'],
+                    [/\b(JP|JAPAN|TOKYO)\b|🇯🇵/, '🇯🇵'],
+                    [/\b(SE|SWEDEN|STOCKHOLM)\b|🇸🇪/, '🇸🇪'],
+                    [/\b(CH|SWITZERLAND|ZURICH)\b|🇨🇭/, '🇨🇭'],
+                    [/\b(PL|POLAND|WARSAW)\b|🇵🇱/, '🇵🇱'],
+                    [/\b(AT|AUSTRIA|VIENNA)\b|🇦🇹/, '🇦🇹'],
+                    [/\b(AE|UAE|DUBAI)\b|🇦🇪/, '🇦🇪'],
+                    [/\b(RU|RUSSIA|MOSCOW)\b|🇷🇺/, '🇷🇺'],
+                    [/\b(IT|ITALY|MILAN)\b|🇮🇹/, '🇮🇹'],
+                    [/\b(ES|SPAIN|MADRID)\b|🇪🇸/, '🇪🇸'],
+                    [/\b(KR|KOREA|SEOUL)\b|🇰🇷/, '🇰🇷'],
+                    [/\b(HK|HONG KONG)\b|🇭🇰/, '🇭🇰']
+                ];
+                for (const [re, flag] of map) {
+                    if (re.test(t)) return flag;
+                }
+                return '🌐';
+            }
+
+            // =========================================================================
+            // رمزگشایی ایمن Base64 (پشتیبانی از URL-safe و بدون padding و چندلایه)
+            // =========================================================================
+            function safeBase64Decode(input) {
+                if (!input || typeof input !== 'string') return '';
+                let s = input.trim().replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+                while (s.length % 4 !== 0) s += '=';
+                try {
+                    const binary = atob(s);
+                    const bytes = new Uint8Array(binary.length);
+                    for (let i = 0; i < binary.length; i++) {
+                        bytes[i] = binary.charCodeAt(i);
+                    }
+                    return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+                } catch {
+                    try {
+                        return atob(s);
+                    } catch {
+                        return '';
+                    }
+                }
+            }
+
+            function safeBase64Encode(str) {
+                try {
+                    const bytes = new TextEncoder().encode(str);
+                    let binary = '';
+                    for (let i = 0; i < bytes.length; i++) {
+                        binary += String.fromCharCode(bytes[i]);
+                    }
+                    return btoa(binary);
+                } catch {
+                    return '';
+                }
+            }
+
+            function isHtmlErrorPage(text) {
+                const head = (text || '').slice(0, 600).toLowerCase();
+                return head.includes('<!doctype html') || head.includes('<html') || head.includes('<head>');
+            }
+
+            function decodeMultiLayer(rawText) {
+                let text = (rawText || '').replace(/^\uFEFF/, '').trim();
+                let layers = 0;
+                for (let i = 0; i < 3; i++) {
+                    if (SCHEME_REGEX.test(text)) {
+                        SCHEME_REGEX.lastIndex = 0;
+                        break;
+                    }
+                    SCHEME_REGEX.lastIndex = 0;
+                    const decoded = safeBase64Decode(text);
+                    if (decoded && decoded.length > 10 && decoded !== text) {
+                        text = decoded.trim();
+                        layers++;
+                    } else {
+                        break;
+                    }
+                }
+                return { text, layers };
+            }
+
+            // =========================================================================
+            // تجزیه و استانداردسازی کانفیگ‌ها
+            // =========================================================================
+            function parseConfig(raw, index) {
+                const matchScheme = raw.match(/^([a-z0-9]+):\/\//i);
+                if (!matchScheme) return null;
+                let proto = matchScheme[1].toLowerCase();
+                if (proto === 'hysteria2' || proto === 'hysteria') proto = 'hy2';
+                if (proto === 'wg') proto = 'wireguard';
+
+                const labelMap = {
+                    vless: 'VLESS',
+                    vmess: 'VMess',
+                    trojan: 'Trojan',
+                    ss: 'SS',
+                    ssr: 'SSR',
+                    hy2: 'HY2',
+                    tuic: 'TUIC',
+                    wireguard: 'WG'
+                };
+
+                let name = `${labelMap[proto] || proto.toUpperCase()} Server #${index + 1}`;
+                let host = 'unknown';
+                let port = '443';
+                let network = '-';
+                let tls = '-';
+
+                try {
+                    if (proto === 'vmess') {
+                        const b64 = raw.slice(8).split('#')[0];
+                        const jsonStr = safeBase64Decode(b64);
+                        const obj = JSON.parse(jsonStr);
+                        if (obj.ps) name = String(obj.ps).trim();
+                        if (obj.add) host = String(obj.add).trim();
+                        if (obj.port) port = String(obj.port).trim();
+                        if (obj.net) network = String(obj.net).trim();
+                        if (obj.tls) tls = String(obj.tls).trim();
+                    } else if (proto === 'ssr') {
+                        const b64 = raw.slice(6).split('#')[0];
+                        const decoded = safeBase64Decode(b64);
+                        const parts = decoded.split(':');
+                        if (parts.length >= 2) {
+                            host = parts[0];
+                            port = parts[1];
+                        }
+                        if (raw.includes('#')) {
+                            name = decodeURIComponent(raw.split('#').slice(1).join('#'));
+                        }
+                    } else {
+                        const urlObj = new URL(raw);
+                        host = urlObj.hostname || 'unknown';
+                        port = urlObj.port || '443';
+                        if (urlObj.hash && urlObj.hash.length > 1) {
+                            try {
+                                name = decodeURIComponent(urlObj.hash.slice(1)).trim();
+                            } catch {
+                                name = urlObj.hash.slice(1).trim();
+                            }
+                        }
+                        network = urlObj.searchParams.get('type') || urlObj.searchParams.get('net') || '-';
+                        tls = urlObj.searchParams.get('security') || '-';
+                    }
+                } catch {
+                    // Fallback simple extraction
+                    const hashIdx = raw.indexOf('#');
+                    if (hashIdx > -1 && hashIdx < raw.length - 1) {
+                        try {
+                            name = decodeURIComponent(raw.slice(hashIdx + 1)).trim();
+                        } catch {
+                            name = raw.slice(hashIdx + 1).trim();
+                        }
+                    }
+                    const hostMatch = raw.match(/@([^:/?#]+)(?::(\d+))?/);
+                    if (hostMatch) {
+                        host = hostMatch[1];
+                        port = hostMatch[2] || '443';
+                    }
+                }
+
+                const cleanHost = host.replace(/[\[\]]/g, '');
+                return {
+                    id: `srv_${index}_${Math.random().toString(36).slice(2, 7)}`,
+                    raw: raw.trim(),
+                    protocol: proto,
+                    labelProto: labelMap[proto] || proto.toUpperCase(),
+                    name: name || `${labelMap[proto] || proto.toUpperCase()} Server`,
+                    host: cleanHost,
+                    port: String(port || '443'),
+                    network,
+                    tls,
+                    flag: detectFlag(`${name} ${cleanHost}`),
+                    pingStatus: 'idle', // idle | testing | ok | timeout
+                    pingMs: null
+                };
+            }
+
+            function extractConfigsFromText(rawText, replaceAll = false, sourceBytes = 0) {
+                const { text, layers } = decodeMultiLayer(rawText);
+                const matches = text.match(SCHEME_REGEX) || [];
+
+                if (matches.length === 0) {
+                    return { added: 0, dupes: 0, layers };
+                }
+
+                const seen = new Set(replaceAll ? [] : allServers.map(s => s.raw));
+                const nextList = replaceAll ? [] : [...allServers];
+                let added = 0;
+                let dupes = 0;
+
+                for (let i = 0; i < matches.length; i++) {
+                    const cleanRaw = matches[i].trim();
+                    if (cleanRaw.length < 15) continue;
+                    if (seen.has(cleanRaw)) {
+                        dupes++;
+                        continue;
+                    }
+                    const parsed = parseConfig(cleanRaw, nextList.length);
+                    if (parsed) {
+                        seen.add(cleanRaw);
+                        nextList.push(parsed);
+                        added++;
+                    }
+                }
+
+                allServers = nextList;
+                duplicateCount = replaceAll ? dupes : duplicateCount + dupes;
+
+                const diagBadge = document.getElementById('diagBadge');
+                if (diagBadge) {
+                    const kb = sourceBytes > 0 ? `${(sourceBytes / 1024).toFixed(1)} KB` : '';
+                    const b64Tag = layers > 0 ? ` • Base64×${layers}` : '';
+                    diagBadge.textContent = `${added} OK${kb ? ` • ${kb}` : ''}${b64Tag}`;
+                    diagBadge.classList.remove('hidden');
+                }
+
+                updateStats();
+                renderServers();
+                return { added, dupes, layers };
+            }
+
+            // =========================================================================
+            // دریافت چندلایه از لینک مخفی (با Cache-Busting و Fallback به CORS Proxy)
+            // =========================================================================
+            async function fetchHiddenSubscription(isAuto = false) {
+                const btn = document.getElementById('btnFetchUpdate');
+                const btnText = document.getElementById('btnFetchText');
+                const heroIcon = document.getElementById('heroIcon');
+                const errorBox = document.getElementById('fetchErrorBox');
+                const errorMsg = document.getElementById('fetchErrorMsg');
+                const lastBadge = document.getElementById('lastUpdatedBadge');
+
+                if (isPingingAll) cancelPingFlag = true;
+
+                errorBox.classList.add('hidden');
+                btn.disabled = true;
+                btnText.textContent = isAuto ? 'در حال بروزرسانی خودکار...' : 'در حال دریافت...';
+                heroIcon.classList.add('animate-spin');
+
+                const targetUrl = atob(_ENC_SRC);
+                const freshUrl = `${targetUrl}?t=${Date.now()}`;
+                const candidates = [
+                    freshUrl,
+                    `https://api.allorigins.win/raw?url=${encodeURIComponent(freshUrl)}`,
+                    `https://corsproxy.io/?url=${encodeURIComponent(freshUrl)}`,
+                    `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(freshUrl)}`
+                ];
+
+                let loadedText = null;
+                let loadedBytes = 0;
+                let lastErr = 'عدم دسترسی به شبکه';
+
+                for (const url of candidates) {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), 9000);
+                    try {
+                        const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
+                        clearTimeout(timer);
+                        if (!res.ok) {
+                            lastErr = `خطای سرور (${res.status})`;
+                            continue;
+                        }
+                        const text = await res.text();
+                        if (!text || text.trim().length < 10) {
+                            lastErr = 'پاسخ خالی دریافت شد';
+                            continue;
+                        }
+                        if (isHtmlErrorPage(text)) {
+                            lastErr = 'پاسخ HTML نامعتبر دریافت شد';
+                            continue;
+                        }
+                        loadedText = text;
+                        loadedBytes = new TextEncoder().encode(text).length;
+                        break;
+                    } catch (err) {
+                        clearTimeout(timer);
+                        lastErr = err.name === 'AbortError' ? 'زمان انتظار به پایان رسید' : 'خطای ارتباط شبکه';
+                    }
+                }
+
+                try {
+                    if (!loadedText) throw new Error(lastErr);
+                    const result = extractConfigsFromText(loadedText, true, loadedBytes);
+                    if (result.added === 0) {
+                        throw new Error('کانفیگ معتبری در پاسخ یافت نشد.');
+                    }
+                    const nowTs = Date.now();
+                    saveCache(allServers, nowTs);
+                    resetCountdown();
+                    const timeStr = new Date(nowTs).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    lastBadge.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i><span class="text-emerald-300">آخرین بروزرسانی: ${timeStr}</span>`;
+                    showToast(`✅ ${result.added} سرور جدید دریافت شد${result.dupes > 0 ? ` (${result.dupes} تکراری حذف شد)` : ''}`);
+                } catch (err) {
+                    errorMsg.textContent = `خطا در دریافت سرورها: ${err.message}`;
+                    errorBox.classList.remove('hidden');
+                    showToast('دریافت سرورها ناموفق بود', 'error');
+                } finally {
+                    btn.disabled = false;
+                    btnText.textContent = 'دریافت و بروزرسانی سرورها';
+                    heroIcon.classList.remove('animate-spin');
+                    refreshIcons();
+                }
+            }
+
+            // =========================================================================
+            // کش در localStorage و تایمر بروزرسانی خودکار ۳۰ دقیقه‌ای
+            // =========================================================================
+            function saveCache(servers, ts) {
+                try {
+                    localStorage.setItem(STORAGE_SERVERS, JSON.stringify(servers));
+                    localStorage.setItem(STORAGE_LAST_TS, String(ts));
+                } catch { /* ignore quota */ }
+            }
+
+            function loadCache() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_SERVERS);
+                    const ts = Number(localStorage.getItem(STORAGE_LAST_TS) || 0);
+                    if (!raw) return { loaded: false, ageMs: Infinity };
+                    const parsed = JSON.parse(raw);
+                    if (!Array.isArray(parsed) || parsed.length === 0) return { loaded: false, ageMs: Infinity };
+                    allServers = parsed;
+                    updateStats();
+                    renderServers();
+                    if (ts > 0) {
+                        const timeStr = new Date(ts).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                        document.getElementById('lastUpdatedBadge').innerHTML = `<i data-lucide="database" class="w-3.5 h-3.5 text-cyan-400"></i><span class="text-cyan-300">از حافظه (ساعت ${timeStr})</span>`;
+                    }
+                    return { loaded: true, ageMs: Date.now() - ts };
+                } catch {
+                    return { loaded: false, ageMs: Infinity };
+                }
+            }
+
+            function formatCountdown(sec) {
+                const s = Math.max(0, Math.floor(sec));
+                return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+            }
+
+            function updateCountdownUI() {
+                const el = document.getElementById('autoUpdateCountdown');
+                const badge = document.getElementById('autoUpdateTimerBadge');
+                const enabled = document.getElementById('autoUpdateToggle').checked;
+                if (!el || !badge) return;
+                if (!enabled) {
+                    el.textContent = 'خاموش';
+                    badge.className = 'inline-flex items-center gap-1.5 font-mono text-slate-500 font-semibold';
+                } else {
+                    el.textContent = formatCountdown(remainingSeconds);
+                    badge.className = 'inline-flex items-center gap-1.5 font-mono text-emerald-400 font-semibold';
+                }
+            }
+
+            function resetCountdown() {
+                remainingSeconds = AUTO_UPDATE_SEC;
+                updateCountdownUI();
+            }
+
+            function startCountdown() {
+                if (countdownTimer) clearInterval(countdownTimer);
+                countdownTimer = setInterval(() => {
+                    if (!document.getElementById('autoUpdateToggle').checked) return;
+                    remainingSeconds--;
+                    updateCountdownUI();
+                    if (remainingSeconds <= 0) {
+                        resetCountdown();
+                        fetchHiddenSubscription(true);
+                    }
+                }, 1000);
+            }
+
+            // =========================================================================
+            // فیلتر، محدودیت تعداد (50 / 100 / 200 / همه) و رندرینگ
+            // =========================================================================
+            function getFilteredServers() {
+                const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+                let list = allServers.filter(s => {
+                    if (activeProtocol !== 'ALL' && s.protocol !== activeProtocol) return false;
+                    if (onlineOnly && s.pingStatus !== 'ok') return false;
+                    if (q) {
+                        const hay = `${s.name} ${s.host} ${s.port} ${s.labelProto}`.toLowerCase();
+                        if (!hay.includes(q)) return false;
+                    }
+                    return true;
+                });
+
+                if (sortByPing) {
+                    list.sort((a, b) => {
+                        const av = a.pingStatus === 'ok' && a.pingMs !== null ? a.pingMs : 99999;
+                        const bv = b.pingStatus === 'ok' && b.pingMs !== null ? b.pingMs : 99999;
+                        return av - bv;
+                    });
+                }
+
+                if (activeLimit > 0) {
+                    list = list.slice(0, activeLimit);
+                }
+                return list;
+            }
+
+            function updateStats() {
+                const visible = getFilteredServers();
+                const online = allServers.filter(s => s.pingStatus === 'ok').length;
+                document.getElementById('statTotal').textContent = allServers.length;
+                document.getElementById('statVisible').textContent = visible.length;
+                document.getElementById('statOnline').textContent = online;
+                document.getElementById('statDupes').textContent = duplicateCount;
+            }
+
+            function protoBadgeClass(proto) {
+                const map = {
+                    vless: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+                    vmess: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+                    trojan: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+                    ss: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+                    hy2: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+                    tuic: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30',
+                    ssr: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+                    wireguard: 'bg-lime-500/15 text-lime-300 border-lime-500/30'
+                };
+                return map[proto] || 'bg-slate-800 text-slate-300 border-slate-700';
+            }
+
+            function pingBadgeMarkup(s) {
+                if (s.pingStatus === 'testing') {
+                    return `<span class="text-[11px] font-mono px-2 py-0.5 rounded-md border bg-amber-500/10 text-amber-300 border-amber-500/30">در حال تست...</span>`;
+                }
+                if (s.pingStatus === 'ok' && s.pingMs !== null) {
+                    const cls = s.pingMs < 250
+                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                        : s.pingMs <= 600
+                            ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                            : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+                    return `<span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md border ${cls}" dir="ltr">${s.pingMs} ms</span>`;
+                }
+                if (s.pingStatus === 'timeout') {
+                    return `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md border bg-rose-500/15 text-rose-300 border-rose-500/30">Timeout</span>`;
+                }
+                return `<span class="text-[11px] px-2 py-0.5 rounded-md border bg-slate-900 text-slate-400 border-slate-800">تست نشده</span>`;
+            }
+
+            function renderServers() {
+                const container = document.getElementById('serversContainer');
+                const list = getFilteredServers();
+                updateStats();
+
+                if (list.length === 0) {
+                    container.innerHTML = `
+                        <div class="col-span-full panel-surface rounded-2xl p-10 text-center flex flex-col items-center justify-center">
+                            <div class="w-14 h-14 rounded-2xl bg-slate-800/80 flex items-center justify-center mb-3 border border-slate-700">
+                                <i data-lucide="server-off" class="w-7 h-7 text-slate-500"></i>
+                            </div>
+                            <h3 class="text-sm sm:text-base font-bold text-slate-200 mb-1">سروری برای نمایش یافت نشد</h3>
+                            <p class="text-xs text-slate-400">فیلترها را تغییر دهید یا روی «دریافت و بروزرسانی سرورها» کلیک کنید.</p>
+                        </div>`;
+                    refreshIcons();
+                    return;
+                }
+
+                const html = list.map(s => `
+                    <article class="server-card rounded-2xl p-4 flex flex-col justify-between gap-3">
+                        <div class="min-w-0 space-y-1.5">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md border ${protoBadgeClass(s.protocol)}">${escapeHtml(s.labelProto)}</span>
+                                ${pingBadgeMarkup(s)}
+                            </div>
+                            <h3 class="text-sm font-bold text-white truncate" title="${escapeHtml(s.name)}">
+                                <span class="ml-1">${s.flag}</span>${escapeHtml(s.name)}
+                            </h3>
+                            <p class="text-xs font-mono text-slate-400 truncate" dir="ltr">${escapeHtml(s.host)} : ${escapeHtml(s.port)}</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-800/80">
+                            <button type="button" data-action="copy" data-id="${escapeHtml(s.id)}"
+                                class="flex-1 min-w-[70px] inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 font-bold text-xs border border-emerald-500/30 transition-colors">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                کپی
+                            </button>
+                            <button type="button" data-action="ping" data-id="${escapeHtml(s.id)}" ${s.pingStatus === 'testing' ? 'disabled' : ''}
+                                class="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold transition-colors disabled:opacity-50">
+                                <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+                                تست پینگ
+                            </button>
+                            <button type="button" data-action="qr" data-id="${escapeHtml(s.id)}"
+                                class="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-xs font-medium transition-colors">
+                                <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+                                QR
+                            </button>
+                            <button type="button" data-action="details" data-id="${escapeHtml(s.id)}"
+                                class="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition-colors">
+                                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                جزئیات
+                            </button>
+                        </div>
+                    </article>
+                `).join('');
+
+                container.innerHTML = html;
+                refreshIcons();
+            }
+
+            // =========================================================================
+            // موتور تست پینگ سبک (دسته‌ای ۵ تایی با AbortController)
+            // =========================================================================
+            async function measureHostPing(host, port) {
+                const isHttps = String(port) === '443' || String(port) === '8443' || String(port) === '2053' || String(port) === '2083' || String(port) === '2087' || String(port) === '2096';
+                const scheme = isHttps ? 'https' : 'http';
+                const target = `${scheme}://${host}:${port}/?p=${Date.now()}`;
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), PING_TIMEOUT_MS);
+                const start = performance.now();
+                try {
+                    await fetch(target, { mode: 'no-cors', cache: 'no-store', signal: controller.signal });
+                    clearTimeout(timer);
+                    return Math.max(12, Math.round(performance.now() - start));
+                } catch (err) {
+                    clearTimeout(timer);
+                    if (err && err.name === 'AbortError') return null;
+                    const elapsed = Math.round(performance.now() - start);
+                    return elapsed < PING_TIMEOUT_MS ? Math.max(15, elapsed) : null;
+                }
+            }
+
+            async function pingSingleServer(id) {
+                const srv = allServers.find(s => s.id === id);
+                if (!srv) return;
+                srv.pingStatus = 'testing';
+                renderServers();
+                const ms = await measureHostPing(srv.host, srv.port);
+                if (ms !== null) {
+                    srv.pingStatus = 'ok';
+                    srv.pingMs = ms;
+                } else {
+                    srv.pingStatus = 'timeout';
+                    srv.pingMs = null;
+                }
+                renderServers();
+            }
+
+            async function pingAllVisible() {
+                if (isPingingAll) return;
+                const targets = getFilteredServers();
+                if (targets.length === 0) {
+                    showToast('سروری برای تست پینگ وجود ندارد', 'info');
+                    return;
+                }
+
+                isPingingAll = true;
+                cancelPingFlag = false;
+
+                const btnStart = document.getElementById('btnPingAll');
+                const btnStop = document.getElementById('btnStopPing');
+                const wrap = document.getElementById('pingProgressWrap');
+                const bar = document.getElementById('pingProgressBar');
+                const text = document.getElementById('pingProgressText');
+                const pctEl = document.getElementById('pingProgressPct');
+
+                btnStart.classList.add('hidden');
+                btnStop.classList.remove('hidden');
+                wrap.classList.remove('hidden');
+
+                let done = 0;
+                const total = targets.length;
+
+                for (let i = 0; i < total; i += PING_BATCH_SIZE) {
+                    if (cancelPingFlag) break;
+                    const batch = targets.slice(i, i + PING_BATCH_SIZE);
+                    batch.forEach(s => { s.pingStatus = 'testing'; });
+                    renderServers();
+
+                    await Promise.all(batch.map(async (srv) => {
+                        const ms = await measureHostPing(srv.host, srv.port);
+                        if (ms !== null) {
+                            srv.pingStatus = 'ok';
+                            srv.pingMs = ms;
+                        } else {
+                            srv.pingStatus = 'timeout';
+                            srv.pingMs = null;
+                        }
+                        done++;
+                    }));
+
+                    const pct = Math.round((done / total) * 100);
+                    bar.style.width = `${pct}%`;
+                    pctEl.textContent = `${pct}%`;
+                    text.textContent = `تست پینگ: ${done} از ${total} سرور`;
+                    renderServers();
+                }
+
+                isPingingAll = false;
+                btnStart.classList.remove('hidden');
+                btnStop.classList.add('hidden');
+                setTimeout(() => wrap.classList.add('hidden'), 1200);
+                showToast(cancelPingFlag ? 'تست پینگ متوقف شد' : '✅ تست پینگ همه سرورهای نمایش‌داده‌شده کامل شد');
+            }
+
+            // =========================================================================
+            // مودال‌های QR Code و جزئیات
+            // =========================================================================
+            function openQrModal(srv) {
+                currentModalConfig = srv.raw;
+                document.getElementById('qrModalTitle').textContent = srv.name;
+                const box = document.getElementById('qrCodeBox');
+                box.innerHTML = '';
+                try {
+                    new QRCode(box, {
+                        text: srv.raw,
+                        width: 200,
+                        height: 200,
+                        colorDark: '#0f172a',
+                        colorLight: '#ffffff',
+                        correctLevel: QRCode.CorrectLevel.M
+                    });
+                } catch {
+                    box.innerHTML = '<div class="text-xs text-rose-600 p-4">خطا در ساخت QR Code (طول لینک زیاد است)</div>';
+                }
+                document.getElementById('qrModal').classList.remove('hidden');
+            }
+
+            function openDetailsModal(srv) {
+                currentModalConfig = srv.raw;
+                document.getElementById('detailsRawConfig').value = srv.raw;
+                const pingStr = srv.pingStatus === 'ok' ? `${srv.pingMs} ms` : (srv.pingStatus === 'timeout' ? 'Timeout' : 'تست نشده');
+                document.getElementById('detailsContent').innerHTML = `
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+                            <div class="text-[10px] text-slate-500">پروتکل</div>
+                            <div class="font-mono font-bold text-emerald-300 mt-0.5">${escapeHtml(srv.labelProto)}</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+                            <div class="text-[10px] text-slate-500">پینگ</div>
+                            <div class="font-mono font-bold text-amber-300 mt-0.5" dir="ltr">${escapeHtml(pingStr)}</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 col-span-2">
+                            <div class="text-[10px] text-slate-500">آدرس و پورت</div>
+                            <div class="font-mono text-slate-200 mt-0.5 break-all" dir="ltr">${escapeHtml(srv.host)}:${escapeHtml(srv.port)}</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+                            <div class="text-[10px] text-slate-500">شبکه (Network)</div>
+                            <div class="font-mono text-slate-200 mt-0.5">${escapeHtml(srv.network)}</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+                            <div class="text-[10px] text-slate-500">امنیت (TLS)</div>
+                            <div class="font-mono text-slate-200 mt-0.5">${escapeHtml(srv.tls)}</div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('detailsModal').classList.remove('hidden');
+            }
+
+            window.closeModal = function (id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            };
+
+            // =========================================================================
+            // اتصال رویدادها (Event Listeners)
+            // =========================================================================
+            document.getElementById('btnFetchUpdate').addEventListener('click', () => fetchHiddenSubscription(false));
+            document.getElementById('btnRetryFetch').addEventListener('click', () => fetchHiddenSubscription(false));
+            document.getElementById('btnPingAll').addEventListener('click', pingAllVisible);
+            document.getElementById('btnStopPing').addEventListener('click', () => { cancelPingFlag = true; });
+
+            // دکمه کپی دسته‌جمعی
+            document.getElementById('btnCopyAll').addEventListener('click', async () => {
+                const list = getFilteredServers();
+                if (list.length === 0) return showToast('سروری برای کپی وجود ندارد', 'info');
+                const ok = await copyTextFallback(list.map(s => s.raw).join('\n'));
+                showToast(ok ? `✅ ${list.length} کانفیگ کپی شد` : 'خطا در کپی کردن', ok ? 'success' : 'error');
+            });
+
+            // دکمه کپی Base64
+            document.getElementById('btnCopyBase64').addEventListener('click', async () => {
+                const list = getFilteredServers();
+                if (list.length === 0) return showToast('سروری برای کپی وجود ندارد', 'info');
+                const b64 = safeBase64Encode(list.map(s => s.raw).join('\n'));
+                const ok = await copyTextFallback(b64);
+                showToast(ok ? `✅ ${list.length} کانفیگ به صورت Base64 کپی شد` : 'خطا در کپی کردن', ok ? 'success' : 'error');
+            });
+
+            // دکمه دانلود TXT
+            document.getElementById('btnDownloadTxt').addEventListener('click', () => {
+                const list = getFilteredServers();
+                if (list.length === 0) return showToast('سروری برای دانلود وجود ندارد', 'info');
+                const blob = new Blob([list.map(s => s.raw).join('\n')], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `vpnclientpro3_${list.length}_configs.txt`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+                showToast(`✅ فایل TXT (${list.length} کانفیگ) دانلود شد`);
+            });
+
+            // انتخاب تعداد کانفیگ (50 / 100 / 200 / همه)
+            document.querySelectorAll('.limit-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeLimit = Number(btn.dataset.limit || 0);
+                    try { localStorage.setItem(STORAGE_LIMIT, String(activeLimit)); } catch {}
+                    document.querySelectorAll('.limit-btn').forEach(b => {
+                        b.className = 'limit-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors text-slate-300 hover:bg-slate-800';
+                    });
+                    btn.className = 'limit-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors bg-emerald-500 text-slate-950';
+                    renderServers();
+                });
+            });
+
+            // فیلتر پروتکل
+            document.querySelectorAll('.proto-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeProtocol = btn.dataset.proto;
+                    document.querySelectorAll('.proto-btn').forEach(b => {
+                        b.className = 'proto-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800';
+                    });
+                    btn.className = 'proto-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950';
+                    renderServers();
+                });
+            });
+
+            // فقط آنلاین‌ها
+            document.getElementById('btnToggleOnlineOnly').addEventListener('click', (e) => {
+                onlineOnly = !onlineOnly;
+                const btn = e.currentTarget;
+                btn.classList.toggle('bg-emerald-500/15', onlineOnly);
+                btn.classList.toggle('border-emerald-500/40', onlineOnly);
+                btn.classList.toggle('text-emerald-300', onlineOnly);
+                renderServers();
+            });
+
+            // مرتب‌سازی بر اساس پینگ
+            document.getElementById('btnToggleSortPing').addEventListener('click', (e) => {
+                sortByPing = !sortByPing;
+                const btn = e.currentTarget;
+                btn.classList.toggle('bg-amber-500/15', sortByPing);
+                btn.classList.toggle('border-amber-500/40', sortByPing);
+                btn.classList.toggle('text-amber-300', sortByPing);
+                renderServers();
+            });
+
+            // جستجوی با Debounce
+            let searchTimer = null;
+            document.getElementById('searchInput').addEventListener('input', () => {
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(renderServers, 200);
+            });
+
+            // سوئیچ بروزرسانی خودکار
+            document.getElementById('autoUpdateToggle').addEventListener('change', (e) => {
+                try { localStorage.setItem(STORAGE_AUTO_EN, e.target.checked ? '1' : '0'); } catch {}
+                updateCountdownUI();
+                showToast(e.target.checked ? 'بروزرسانی خودکار هر ۳۰ دقیقه فعال شد' : 'بروزرسانی خودکار خاموش شد', 'info');
+            });
+
+            // کشوی ورودی دستی
+            document.getElementById('btnToggleManual').addEventListener('click', () => {
+                const drawer = document.getElementById('manualDrawer');
+                const chev = document.getElementById('manualChevron');
+                drawer.classList.toggle('hidden');
+                chev.classList.toggle('rotate-180');
+            });
+
+            document.getElementById('btnExtractManual').addEventListener('click', () => {
+                const val = document.getElementById('manualInput').value;
+                if (!val.trim()) return showToast('لطفاً متن یا Base64 وارد کنید', 'info');
+                const res = extractConfigsFromText(val, false, new TextEncoder().encode(val).length);
+                if (res.added > 0) {
+                    saveCache(allServers, Date.now());
+                    showToast(`✅ ${res.added} سرور جدید از متن دستی اضافه شد`);
+                } else {
+                    showToast('سرور جدید یا معتبری پیدا نشد', 'error');
+                }
+            });
+
+            document.getElementById('btnClearManual').addEventListener('click', () => {
+                document.getElementById('manualInput').value = '';
+            });
+
+            // دکمه‌های کپی داخل مودال‌ها
+            document.getElementById('qrCopyBtn').addEventListener('click', async () => {
+                const ok = await copyTextFallback(currentModalConfig);
+                showToast(ok ? '✅ کانفیگ کپی شد' : 'خطا در کپی کردن', ok ? 'success' : 'error');
+            });
+            document.getElementById('detailsCopyBtn').addEventListener('click', async () => {
+                const ok = await copyTextFallback(currentModalConfig);
+                showToast(ok ? '✅ کانفیگ کپی شد' : 'خطا در کپی کردن', ok ? 'success' : 'error');
+            });
+
+            // Event Delegation برای کارت‌های سرور
+            document.getElementById('serversContainer').addEventListener('click', async (e) => {
+                const btn = e.target.closest('button[data-action]');
+                if (!btn) return;
+                const action = btn.dataset.action;
+                const id = btn.dataset.id;
+                const srv = allServers.find(s => s.id === id);
+                if (!srv) return;
+
+                if (action === 'copy') {
+                    const ok = await copyTextFallback(srv.raw);
+                    showToast(ok ? `✅ کانفیگ کپی شد` : 'خطا در کپی کردن', ok ? 'success' : 'error');
+                } else if (action === 'ping') {
+                    pingSingleServer(id);
+                } else if (action === 'qr') {
+                    openQrModal(srv);
+                } else if (action === 'details') {
+                    openDetailsModal(srv);
+                }
+            });
+
+            // بستن مودال با کلیک روی پس‌زمینه تاریک
+            ['qrModal', 'detailsModal'].forEach(mid => {
+                document.getElementById(mid).addEventListener('click', (e) => {
+                    if (e.target.id === mid) closeModal(mid);
+                });
+            });
+
+            // =========================================================================
+            // شروع برنامه
+            // =========================================================================
+            window.addEventListener('DOMContentLoaded', () => {
+                refreshIcons();
+
+                // بازیابی تنظیمات کاربر
+                try {
+                    const savedAuto = localStorage.getItem(STORAGE_AUTO_EN);
+                    if (savedAuto === '0') document.getElementById('autoUpdateToggle').checked = false;
+
+                    const savedLimit = localStorage.getItem(STORAGE_LIMIT);
+                    if (savedLimit !== null) {
+                        activeLimit = Number(savedLimit);
+                        document.querySelectorAll('.limit-btn').forEach(b => {
+                            const isMatch = Number(b.dataset.limit) === activeLimit;
+                            b.className = isMatch
+                                ? 'limit-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors bg-emerald-500 text-slate-950'
+                                : 'limit-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors text-slate-300 hover:bg-slate-800';
+                        });
+                    }
+                } catch {}
+
+                // بارگذاری فوری از حافظه کش و بروزرسانی خودکار در صورت قدیمی بودن بیش از ۳۰ دقیقه
+                const cache = loadCache();
+                const maxAge = AUTO_UPDATE_SEC * 1000;
+                if (cache.loaded && cache.ageMs < maxAge) {
+                    remainingSeconds = Math.max(5, Math.ceil((maxAge - cache.ageMs) / 1000));
+                    updateCountdownUI();
+                } else {
+                    resetCountdown();
+                    fetchHiddenSubscription(true);
+                }
+                startCountdown();
+            });
+        })();
+    </script>
+</body>
+</html>
