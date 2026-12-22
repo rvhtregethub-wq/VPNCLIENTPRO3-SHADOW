@@ -1,0 +1,43 @@
+
+name: VPNCLIENTPRO3 Shadow Auto Update
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */6 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shadow-subscription-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Shadow updater
+        run: python shadow_fetch.py
+
+      - name: Commit subscription
+        run: |
+          git config user.name "VPNCLIENTPRO3 Bot"
+          git config user.email "actions@github.com"
+          git add subscribe.txt
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Update Shadow subscription"
+            git push
+          else
+            echo "No changes"
+          fi
