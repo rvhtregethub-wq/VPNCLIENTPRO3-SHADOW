@@ -140,7 +140,7 @@ def add_country_flag(name):
 
 
 def make_name(old_name=""):
-    return CHANNEL
+    return "@vpnclientpro3"
 
 def rename_link(link):
     link = link.strip()
