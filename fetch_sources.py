@@ -3,313 +3,273 @@ import base64
 import json
 import re
 import urllib.request
-import urllib.parse
 from pathlib import Path
-
-# ==========================================
-# VPNCLIENTPRO3 MULTI SOURCE SUBSCRIPTION
-# ==========================================
+from urllib.parse import urlsplit, urlunsplit, unquote, quote
 
 CHANNEL = "@vpnclientpro3"
-TIMEOUT = 30
-
 
 SOURCES = [
-    "https://mhcfptopic.github.io/config/xray_final.txt",
-
-    "https://raw.githubusercontent.com/DukeMehdi/FreeList-V2ray-Configs/refs/heads/main/Configs/All-DukeMehdi-Configs.txt",
-
     "https://raw.githubusercontent.com/zieng2/wl/refs/heads/main/vless_lite.txt",
+    "https://raw.githubusercontent.com/mhcfpTopic/config/main/xray_final.txt",
 ]
 
-OUTPUT = Path(".")
+OUTPUT = Path("subscribe.txt")
+CONFIGS_OUTPUT = Path("configs.txt")
+STATUS_OUTPUT = Path("update-status.json")
 
-PROTOCOL_PATTERN = re.compile(
-    r"(?:vless|vmess|trojan|ss|hysteria2|hy2|tuic|anytls)://[^\s\"'<>]+",
-    re.IGNORECASE
+PROTOCOLS = (
+    "vless|vmess|trojan|ss|hysteria2|hy2|tuic|anytls"
 )
 
+LINK_PATTERN = re.compile(
+    r"(?i)(?:vless|vmess|trojan|ss|hysteria2|hy2|tuic|anytls)://[^\s\"'<>]+"
+)
 
-# ==========================================
-# DOWNLOAD SOURCE
-# ==========================================
+COUNTRIES = {
+    "GERMANY": "🇩🇪", "DE": "🇩🇪",
+    "FRANCE": "🇫🇷", "FR": "🇫🇷",
+    "UNITED STATES": "🇺🇸", "USA": "🇺🇸", "US": "🇺🇸",
+    "UNITED KINGDOM": "🇬🇧", "UK": "🇬🇧", "GB": "🇬🇧",
+    "NETHERLANDS": "🇳🇱", "NL": "🇳🇱",
+    "TURKEY": "🇹🇷", "TÜRKIYE": "🇹🇷", "TR": "🇹🇷",
+    "FINLAND": "🇫🇮", "FI": "🇫🇮",
+    "SWEDEN": "🇸🇪", "SE": "🇸🇪",
+    "CANADA": "🇨🇦", "CA": "🇨🇦",
+    "JAPAN": "🇯🇵", "JP": "🇯🇵",
+    "SINGAPORE": "🇸🇬", "SG": "🇸🇬",
+    "RUSSIA": "🇷🇺", "RU": "🇷🇺",
+    "POLAND": "🇵🇱", "PL": "🇵🇱",
+    "ITALY": "🇮🇹", "IT": "🇮🇹",
+    "SPAIN": "🇪🇸", "ES": "🇪🇸",
+    "BELGIUM": "🇧🇪", "BE": "🇧🇪",
+    "SWITZERLAND": "🇨🇭", "CH": "🇨🇭",
+    "AUSTRIA": "🇦🇹", "AT": "🇦🇹",
+    "ROMANIA": "🇷🇴", "RO": "🇷🇴",
+    "UKRAINE": "🇺🇦", "UA": "🇺🇦",
+    "HONG KONG": "🇭🇰", "HK": "🇭🇰",
+    "INDIA": "🇮🇳", "IN": "🇮🇳",
+    "AUSTRALIA": "🇦🇺", "AU": "🇦🇺",
+    "BRAZIL": "🇧🇷", "BR": "🇧🇷",
+    "IRAN": "🇮🇷", "IR": "🇮🇷",
+    "ARMENIA": "🇦🇲", "AM": "🇦🇲",
+    "SERBIA": "🇷🇸", "RS": "🇷🇸",
+    "MOLDOVA": "🇲🇩", "MD": "🇲🇩",
+    "BAHRAIN": "🇧🇭", "BH": "🇧🇭",
+    "UAE": "🇦🇪", "UNITED ARAB EMIRATES": "🇦🇪",
+    "ESTONIA": "🇪🇪", "EE": "🇪🇪",
+    "DENMARK": "🇩🇰", "DK": "🇩🇰",
+    "AZERBAIJAN": "🇦🇿", "AZ": "🇦🇿",
+    "KAZAKHSTAN": "🇰🇿", "KZ": "🇰🇿",
+}
 
-def download(url):
+
+def decode_base64(value):
+    value = re.sub(r"\s+", "", value)
+
+    if not value:
+        return ""
+
+    value += "=" * (-len(value) % 4)
+
+    try:
+        return base64.urlsafe_b64decode(value).decode(
+            "utf-8", "ignore"
+        )
+    except Exception:
+        return ""
+
+
+def fetch_source(url):
     request = urllib.request.Request(
         url,
-        headers={
-            "User-Agent": "Mozilla/5.0 VPNCLIENTPRO3"
-        }
+        headers={"User-Agent": "Mozilla/5.0 VPNCLIENTPRO3"}
     )
 
-    with urllib.request.urlopen(
-        request,
-        timeout=TIMEOUT
-    ) as response:
-
-        return response.read().decode(
-            "utf-8",
-            errors="ignore"
-        )
+    with urllib.request.urlopen(request, timeout=40) as response:
+        return response.read().decode("utf-8", "replace")
 
 
-# ==========================================
-# BASE64 DETECTION
-# ==========================================
+def extract_links(raw):
+    texts = [raw]
 
-def decode_if_base64(content):
-    cleaned = re.sub(r"\s+", "", content)
+    decoded = decode_base64(raw)
 
-    if not cleaned or "://" in cleaned:
-        return content
+    if decoded and decoded != raw:
+        texts.append(decoded)
+
+    found = []
+
+    for text in texts:
+        found.extend(LINK_PATTERN.findall(text))
+
+    result = []
+
+    for link in found:
+        link = link.rstrip(".,;)]}")
+
+        if link:
+            result.append(link)
+
+    return result
+
+
+def add_country_flag(name):
+    name = unquote(name).strip()
+
+    if not name:
+        return "VPNCLIENTPRO3"
+
+    if any(ord(char) > 127 for char in name):
+        return name
+
+    upper = name.upper()
+
+    for country in sorted(COUNTRIES, key=len, reverse=True):
+        if re.search(
+            r"(?<![A-Z])" + re.escape(country) + r"(?![A-Z])",
+            upper
+        ):
+            flag = COUNTRIES[country]
+
+            if flag not in name:
+                name = name + " " + flag
+
+            break
+
+    return name
+
+
+def make_name(old_name):
+    name = add_country_flag(old_name)
+
+    suffix = " | " + CHANNEL
+
+    if name.endswith(suffix) or name == CHANNEL:
+        return name
+
+    return name + suffix
+
+
+def rename_link(link):
+    link = link.strip()
 
     try:
-        padded = cleaned + "=" * (-len(cleaned) % 4)
+        scheme = link.split("://", 1)[0].lower()
 
-        decoded = base64.b64decode(
-            padded,
-            validate=True
-        ).decode(
-            "utf-8",
-            errors="ignore"
-        )
+        if scheme not in PROTOCOLS.split("|"):
+            return None
 
-        if "://" in decoded:
-            return decoded
+        if scheme == "vmess":
+            payload = link.split("://", 1)[1]
+            data = decode_base64(payload)
 
-    except Exception:
-        pass
+            obj = json.loads(data)
 
-    return content
+            old_name = str(obj.get("ps", ""))
+            obj["ps"] = make_name(old_name)
 
+            encoded = base64.urlsafe_b64encode(
+                json.dumps(
+                    obj,
+                    ensure_ascii=False
+                ).encode("utf-8")
+            ).decode("ascii").rstrip("=")
 
-# ==========================================
-# VMESS NAME PRESERVATION
-# ==========================================
+            return "vmess://" + encoded
 
-def process_vmess(link):
-    try:
-        encoded = link[8:]
+        parts = urlsplit(link)
 
-        padded = encoded + "=" * (-len(encoded) % 4)
+        old_name = unquote(parts.fragment)
+        new_name = make_name(old_name)
 
-        data = json.loads(
-            base64.b64decode(padded)
-        )
-
-        old_name = str(
-            data.get("ps", "")
-        ).strip()
-
-        # Keep original country / flag / server name
-        if CHANNEL not in old_name:
-            if old_name:
-                data["ps"] = old_name + " | " + CHANNEL
-            else:
-                data["ps"] = CHANNEL
-
-        result = base64.b64encode(
-            json.dumps(
-                data,
-                ensure_ascii=False
-            ).encode("utf-8")
-        ).decode("ascii").rstrip("=")
-
-        return "vmess://" + result
+        return urlunsplit((
+            parts.scheme,
+            parts.netloc,
+            parts.path,
+            parts.query,
+            quote(new_name, safe="")
+        ))
 
     except Exception:
-        return link
+        return None
 
-
-# ==========================================
-# OTHER PROTOCOL NAME PRESERVATION
-# ==========================================
-
-def process_other(link):
-    link = link.strip().rstrip(",")
-
-    if "#" in link:
-        address, old_name = link.split("#", 1)
-
-        try:
-            old_name = urllib.parse.unquote(old_name)
-        except Exception:
-            pass
-
-        # Preserve original location and server name
-        if CHANNEL not in old_name:
-            if old_name:
-                old_name += " | " + CHANNEL
-            else:
-                old_name = CHANNEL
-
-        return (
-            address
-            + "#"
-            + urllib.parse.quote(old_name, safe="")
-        )
-
-    # No original name was provided
-    return (
-        link
-        + "#"
-        + urllib.parse.quote(CHANNEL, safe="")
-    )
-
-
-# ==========================================
-# PROCESS CONFIG
-# ==========================================
-
-def process_config(link):
-    link = link.strip().rstrip(",")
-
-    if link.lower().startswith("vmess://"):
-        return process_vmess(link)
-
-    return process_other(link)
-
-
-# ==========================================
-# MAIN
-# ==========================================
 
 def main():
+    unique = {}
+    report = []
 
-    all_configs = []
-    successful_sources = 0
-    failed_sources = []
-
-    print("=" * 45)
-    print(" VPNCLIENTPRO3 MULTI SOURCE")
-    print(" Channel:", CHANNEL)
-    print("=" * 45)
-
-    for index, url in enumerate(SOURCES, 1):
-
+    for source in SOURCES:
         try:
-            print(
-                f"\n[{index}/{len(SOURCES)}] Downloading..."
-            )
+            raw = fetch_source(source)
+            links = extract_links(raw)
 
-            content = download(url)
+            renamed = 0
 
-            content = decode_if_base64(content)
+            for link in links:
+                result = rename_link(link)
 
-            found = PROTOCOL_PATTERN.findall(content)
+                if result:
+                    unique[result] = True
+                    renamed += 1
 
-            if found:
+            report.append({
+                "source": source,
+                "found": len(links),
+                "processed": renamed,
+                "status": "success"
+            })
 
-                successful_sources += 1
-
-                all_configs.extend(found)
-
-                print(
-                    "Found configs:",
-                    len(found)
-                )
-
-            else:
-                print("No configs found")
-
-                failed_sources.append(url)
+            print("SOURCE:", source)
+            print("FOUND:", len(links))
+            print("PROCESSED:", renamed)
 
         except Exception as error:
+            report.append({
+                "source": source,
+                "status": "error",
+                "error": str(error)
+            })
 
-            print("Source failed:", error)
+            print("SOURCE ERROR:", source, error)
 
-            failed_sources.append(url)
+    configs = list(unique.keys())
 
-    # Process names and remove duplicates
-    processed = []
-
-    seen = set()
-
-    for config in all_configs:
-
-        result = process_config(config)
-
-        if result not in seen:
-
-            seen.add(result)
-
-            processed.append(result)
-
-    if not processed:
-
+    if not configs:
         raise SystemExit(
-            "\nERROR: No configs downloaded. "
-            "Existing subscription files were not changed."
+            "ERROR: No configs found. Previous output preserved."
         )
 
-    # ======================================
-    # SAVE RAW CONFIGS
-    # ======================================
+    content = "\n".join(configs) + "\n"
 
-    raw_text = "\n".join(processed) + "\n"
-
-    (OUTPUT / "configs.txt").write_text(
-        raw_text,
-        encoding="utf-8"
-    )
-
-    # ======================================
-    # SAVE BASE64 SUBSCRIPTION
-    # ======================================
-
-    encoded_subscription = base64.b64encode(
-        raw_text.encode("utf-8")
+    encoded = base64.b64encode(
+        content.encode("utf-8")
     ).decode("ascii")
 
-    (OUTPUT / "subscribe.txt").write_text(
-        encoded_subscription,
+    CONFIGS_OUTPUT.write_text(
+        content,
         encoding="utf-8"
     )
 
-    # ======================================
-    # UPDATE STATUS
-    # ======================================
-
-    status = {
-        "project": "VPNCLIENTPRO3",
-        "channel": CHANNEL,
-        "status": "success",
-        "total_configs": len(processed),
-        "successful_sources": successful_sources,
-        "total_sources": len(SOURCES),
-        "failed_sources": failed_sources
-    }
-
-    (OUTPUT / "update-status.json").write_text(
-        json.dumps(
-            status,
-            indent=2,
-            ensure_ascii=False
-        ),
+    OUTPUT.write_text(
+        encoded + "\n",
         encoding="utf-8"
     )
 
-    # ======================================
-    # FINISH
-    # ======================================
+    STATUS_OUTPUT.write_text(
+        json.dumps({
+            "total": len(configs),
+            "channel": CHANNEL,
+            "sources": report
+        }, ensure_ascii=False, indent=2),
+        encoding="utf-8"
+    )
 
-    print("\n" + "=" * 45)
-
-    print("UPDATE COMPLETED")
-
-    print("Channel:", CHANNEL)
-
-    print("Successful sources:", successful_sources)
-
-    print("Total configs:", len(processed))
-
-    print("Output: subscribe.txt")
-
-    print("Output: configs.txt")
-
-    print("Output: update-status.json")
-
-    print("=" * 45)
+    print("--------------------------------")
+    print("VPNCLIENTPRO3 UPDATE SUCCESSFUL")
+    print("TOTAL CONFIGS:", len(configs))
+    print("RENAMED CHANNEL:", CHANNEL)
+    print("OUTPUT:", OUTPUT)
+    print("PLAIN TEXT:", CONFIGS_OUTPUT)
 
 
 if __name__ == "__main__":
