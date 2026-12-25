@@ -1,9 +1,18 @@
 {
-  "project": "VPNCLIENTPRO3",
+  "total": 607,
   "channel": "@vpnclientpro3",
-  "status": "success",
-  "total_configs": 14705,
-  "successful_sources": 3,
-  "total_sources": 3,
-  "failed_sources": []
+  "sources": [
+    {
+      "source": "https://raw.githubusercontent.com/zieng2/wl/refs/heads/main/vless_lite.txt",
+      "found": 26,
+      "processed": 26,
+      "status": "success"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/mhcfpTopic/config/main/xray_final.txt",
+      "found": 583,
+      "processed": 583,
+      "status": "success"
+    }
+  ]
 }
