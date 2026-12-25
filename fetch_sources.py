@@ -139,16 +139,8 @@ def add_country_flag(name):
     return name
 
 
-def make_name(old_name):
-    name = add_country_flag(old_name)
-
-    suffix = " | " + CHANNEL
-
-    if name.endswith(suffix) or name == CHANNEL:
-        return name
-
-    return name + suffix
-
+def make_name(old_name=""):
+    return CHANNEL
 
 def rename_link(link):
     link = link.strip()
