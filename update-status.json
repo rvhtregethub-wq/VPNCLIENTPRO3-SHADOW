@@ -2,8 +2,8 @@
   "project": "VPNCLIENTPRO3",
   "channel": "@vpnclientpro3",
   "status": "success",
-  "total_configs": 17467,
-  "successful_sources": 8,
-  "total_sources": 8,
+  "total_configs": 14705,
+  "successful_sources": 3,
+  "total_sources": 3,
   "failed_sources": []
 }
