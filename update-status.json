@@ -1,17 +1,17 @@
 {
-  "total": 618,
+  "total": 1748,
   "channel": "@vpnclientpro3",
   "sources": [
     {
       "source": "https://raw.githubusercontent.com/zieng2/wl/refs/heads/main/vless_lite.txt",
-      "found": 37,
-      "processed": 37,
+      "found": 32,
+      "processed": 32,
       "status": "success"
     },
     {
       "source": "https://raw.githubusercontent.com/mhcfpTopic/config/main/xray_final.txt",
-      "found": 583,
-      "processed": 583,
+      "found": 1720,
+      "processed": 1720,
       "status": "success"
     }
   ]
