@@ -9,7 +9,7 @@ from urllib.parse import urlsplit, urlunsplit, unquote, quote
 CHANNEL = "@vpnclientpro3"
 
 SOURCES = [
-    "https://raw.githubusercontent.com/zieng2/wl/refs/heads/main/vless_lite.txt",
+    "https://raw.githubusercontent.com/mrdevmohamed/v2ray-configs/main/All_Configs_Sub.txt",
     "https://raw.githubusercontent.com/mhcfpTopic/config/main/xray_final.txt",
 ]
 
