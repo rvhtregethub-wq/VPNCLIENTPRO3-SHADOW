@@ -1,11 +1,11 @@
 {
-  "total": 8106,
+  "total": 8056,
   "channel": "@vpnclientpro3",
   "sources": [
     {
       "source": "https://raw.githubusercontent.com/mrdevmohamed/v2ray-configs/main/All_Configs_Sub.txt",
-      "found": 1830,
-      "processed": 1830,
+      "found": 1750,
+      "processed": 1750,
       "status": "success"
     },
     {
